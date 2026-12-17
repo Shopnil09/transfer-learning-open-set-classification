@@ -1,0 +1,7 @@
+data/
+features/
+outputs/
+submissions/
+.venv/
+__pycache__/
+.DS_Store
