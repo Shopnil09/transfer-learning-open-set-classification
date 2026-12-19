@@ -67,6 +67,10 @@ Mock-round accuracy in %, seeds 0 and 1:
 | `evaluate.py` | mock-round evaluation (writes `results/metrics.csv`, `results/auroc.csv`) |
 | `predict.py` | test predictions in the leaderboard format |
 | `finetune.py` | LP-FT of DINOv2 ViT-S with WiSE-FT weight blending (GPU recommended) |
+| `experiments/forecast_lpft.py` | validation forecast of the subclass leaderboard for frozen ViT-S, frozen ViT-B and LP-FT |
+| `experiments/leave_three_out_build.py` | 29 leave-three-out rounds: superclass clues saved to `outputs/leave_three_out/clues.npz` |
+| `experiments/leave_three_out_analyze.py` | superclass gates, extra clues and the two-head average on those rounds; v5 forecast |
+| `experiments/tta.py` | test-time augmentation on the mock rounds (DINOv2 ViT-S) |
 | `results/` | the measured metrics from our experiments (CSV) |
 
 ## Setup
@@ -128,15 +132,26 @@ for a in 0.25 0.5 0.75 1.0; do .venv/bin/python evaluate.py --backbone dinov2 --
 for a in 0.25 0.5 0.75 1.0; do .venv/bin/python evaluate.py --backbone dinov2 --mode lpft --alpha $a --frozen_distance; done
 ```
 
+Experiments behind the report's analyses (each needs the features and heads from above; `forecast_lpft.py` also needs the fine-tuning outputs):
+
+```bash
+# Validation forecast: frozen ViT-S, frozen ViT-B and every LP-FT setting
+.venv/bin/python experiments/forecast_lpft.py
+# Leave-three-out rounds, extra superclass clues, two-head average and the v5 forecast
+.venv/bin/python experiments/leave_three_out_build.py
+.venv/bin/python experiments/leave_three_out_analyze.py
+# Test-time augmentation
+.venv/bin/python experiments/tta.py
+```
+
 Feature caching takes about 23 minutes on an Apple M4 Pro; the heads and the evaluation take minutes. The fine-tuning study took 43 minutes on a free Colab T4 GPU. Seeds are fixed, so reruns on the same machine reproduce the submission files exactly.
 
-## Not included yet
+## Not included
 
-The report also describes these analyses, whose scripts are not in this repository:
+The report also describes these ideas that did not help. They were temporary edits to the main files that were not kept, so this repository has no code for them:
 
-- the validation forecast used to choose submissions
-- the 29 leave-three-out rounds behind the superclass error analysis
-- the ideas that did not help: extra mock rounds, per-superclass gates, test-time augmentation and extra superclass clues
+- extra mock rounds
+- per-superclass gates
 
 ## Authors
 
